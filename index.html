@@ -607,9 +607,9 @@
 
   <script>
     // ==========================================
-    // ׳”׳’׳“׳¨׳•׳× ׳׳¢׳¨׳›׳× - ׳”׳“׳‘׳§ ׳›׳׳ ׳׳× ׳”-Client ID ׳©׳׳
+    // ׳”׳’׳“׳¨׳•׳× ׳׳¢׳¨׳›׳×
     // ==========================================
-    const CLIENT_ID = '911604838701-gc0653ptou7pbej9h2d5e49m31siqvg1.apps.googleusercontent.comm';
+    const CLIENT_ID = '911604838701-gc0653ptou7pbej9h2d5e49m31siqvg1.apps.googleusercontent.com';
     const TARGET_FOLDER_ID = '1_ZrDpzk1EyyJaEUGRIBVrsokS81aQpYm';
     const MAX_UPLOAD_BYTES = 2 * 1024 * 1024; // ׳׳’׳‘׳׳× ׳׳§׳¡׳™׳׳•׳ 2MB ׳׳”׳¢׳׳׳”
     const SCOPES = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets';
@@ -656,8 +656,8 @@
     }
 
     function handleAuthClick() {
-      if (CLIENT_ID.startsWith('YOUR_GOOGLE_CLIENT_ID')) {
-        alert('׳ ׳ ׳׳”׳’׳“׳™׳¨ ׳§׳•׳“׳ Client ID ׳×׳§׳™׳ ׳‘׳§׳•׳“ (׳‘׳©׳•׳¨׳” CLIENT_ID).');
+      if (!tokenClient) {
+        showToast('ג³ ׳˜׳•׳¢׳ ׳׳× ׳©׳™׳¨׳•׳×׳™ ׳”׳”׳×׳—׳‘׳¨׳•׳× ׳©׳ ׳’׳•׳’׳, ׳ ׳¡׳” ׳©׳•׳‘ ׳‘׳¢׳•׳“ ׳©׳ ׳™׳™׳”...');
         return;
       }
       tokenClient.requestAccessToken({ prompt: '' });
@@ -666,7 +666,6 @@
     // ׳₪׳•׳ ׳§׳¦׳™׳” ׳©׳׳›׳•׳•׳¦׳× ׳›׳ ׳×׳׳•׳ ׳” ׳›׳ ׳©׳×׳©׳§׳•׳ ׳׳§׳¡׳™׳׳•׳ 2MB ׳׳”׳¢׳׳׳”
     function compressImageUnder2MB(file) {
       return new Promise((resolve, reject) => {
-        // ׳׳ ׳”׳§׳•׳‘׳¥ ׳›׳‘׳¨ ׳§׳˜׳ ׳׳• ׳©׳•׳•׳” ׳-2MB, ׳©׳•׳׳¨׳™׳ ׳׳•׳×׳• ׳›׳׳• ׳©׳”׳•׳
         if (file.size <= MAX_UPLOAD_BYTES) {
           resolve({ compressedFile: file, wasCompressed: false });
           return;
@@ -681,7 +680,6 @@
             const canvas = document.createElement('canvas');
             const ctx = canvas.getContext('2d');
 
-            // ׳׳×׳—׳™׳׳™׳ ׳׳¨׳•׳—׳‘/׳’׳•׳‘׳” ׳׳§׳¡׳™׳׳׳™ ׳©׳ 2048px ׳•׳׳•׳¨׳™׳“׳™׳ ׳‘׳”׳“׳¨׳’׳” ׳׳ ׳¦׳¨׳™׳
             let maxDim = 2048;
             let quality = 0.85;
             let blob = null;
@@ -707,7 +705,6 @@
                 break;
               }
 
-              // ׳׳ ׳¢׳“׳™׳™׳ ׳׳¢׳ 2MB, ׳׳•׳¨׳™׳“׳™׳ ׳׳™׳›׳•׳× ׳•׳¨׳–׳•׳׳•׳¦׳™׳”
               if (quality > 0.5) {
                 quality -= 0.12;
               } else {
@@ -715,7 +712,7 @@
                 quality = 0.75;
               }
 
-              if (maxDim < 400) break; // ׳”׳’׳ ׳× ׳‘׳˜׳™׳—׳•׳×
+              if (maxDim < 400) break;
             }
 
             const baseName = file.name.replace(/\.[^/.]+$/, '');
@@ -776,7 +773,7 @@
 
           selectedPhotos.push({
             id: crypto.randomUUID(),
-            file: compressedFile, // ׳¨׳§ ׳”׳§׳•׳‘׳¥ ׳”׳׳›׳•׳•׳¥ (׳¢׳“ 2MB) ׳ ׳©׳׳¨ ׳׳”׳¢׳׳׳”!
+            file: compressedFile,
             name: compressedFile.name,
             sizeBytes: compressedFile.size,
             sizeMB: (compressedFile.size / (1024 * 1024)).toFixed(2),
@@ -920,7 +917,6 @@
 
     // ׳₪׳×׳™׳—׳× ׳—׳׳•׳ ׳”׳”׳¢׳׳׳” ׳”׳¦׳£ ׳‘׳׳¨׳›׳– ׳”׳׳¡׳
     async function openUploadModal(isResume) {
-      // ׳‘׳“׳™׳§׳” ׳©׳›׳ ׳ ׳×׳•׳ ׳™ ׳”׳×׳™׳¢׳•׳“ ׳‘׳“׳£ ׳”׳‘׳™׳× ׳”׳•׳–׳ ׳•
       const nameVal = document.getElementById('uploaderName').value.trim();
       const phoneVal = document.getElementById('uploaderPhone').value.trim();
       const addressVal = document.getElementById('uploaderAddress').value.trim();
@@ -937,7 +933,6 @@
         return;
       }
 
-      // ׳©׳—׳–׳•׳¨ ׳§׳‘׳¦׳™׳ ׳—׳™׳™׳ ׳׳ ׳”׳׳₪׳׳™׳§׳¦׳™׳” ׳ ׳₪׳×׳—׳” ׳׳—׳“׳© ׳׳—׳¨׳™ ׳¢׳¦׳™׳¨׳”
       const missingLiveFiles = selectedPhotos.some(p => !p.uploaded && !p.file);
       if (missingLiveFiles) {
         alert('׳”׳׳₪׳׳™׳§׳¦׳™׳” ׳©׳•׳—׳–׳¨׳” ׳׳ ׳§׳•׳“׳× ׳”׳¢׳¦׳™׳¨׳”! ׳‘׳—׳¨ ׳©׳•׳‘ ׳׳× ׳”׳×׳׳•׳ ׳•׳× ׳׳”׳׳›׳©׳™׳¨ ג€“ ׳”׳׳¢׳¨׳›׳× ׳×׳›׳•׳•׳¥ ׳׳•׳×׳ ׳•׳×׳“׳׳’ ׳׳•׳˜׳•׳׳˜׳™׳× ׳¢׳ ׳×׳׳•׳ ׳•׳× ׳©׳›׳‘׳¨ ׳¢׳׳•.');
@@ -1018,7 +1013,6 @@
         const photo = selectedPhotos[i];
         if (photo.uploaded || !photo.file) continue;
 
-        // ׳•׳™׳“׳•׳ ׳›׳₪׳•׳ ׳׳₪׳ ׳™ ׳”׳¢׳׳׳” ׳©׳”׳§׳•׳‘׳¥ ׳”׳׳›׳•׳•׳¥ ׳׳™׳ ׳• ׳¢׳•׳׳” ׳¢׳ 2MB
         if (photo.file.size > MAX_UPLOAD_BYTES) {
           const { compressedFile } = await compressImageUnder2MB(photo.file);
           photo.file = compressedFile;
@@ -1034,17 +1028,15 @@
         statusEl.textContent = `׳׳¢׳׳” ׳×׳׳•׳ ׳” ${i + 1} ׳׳×׳•׳ ${selectedPhotos.length} (${photo.sizeMB} MB)...`;
 
         try {
-          // 1. ׳”׳¢׳׳׳” ׳™׳©׳™׳¨׳” ׳׳“׳¨׳™׳™׳‘ ׳©׳ ׳”׳§׳•׳‘׳¥ ׳”׳׳›׳•׳•׳¥ ׳‘׳׳‘׳“
           await uploadFileDirectToDrive(photo.file);
 
-          // 2. ׳§׳‘׳׳× OK ׳•׳”׳׳©׳ ׳׳×׳׳•׳ ׳” ׳”׳‘׳׳”
           photo.uploaded = true;
           uploadedCountThisSession++;
           uploadedBytesThisSession += photo.sizeBytes;
 
           if (tile) {
             tile.classList.remove('uploading');
-            tile.classList.add('done'); // ׳•׳™ ׳׳“׳•׳ ׳’׳“׳•׳ ׳‘׳׳¨׳›׳– ׳”׳×׳׳•׳ ׳”
+            tile.classList.add('done');
           }
           statusEl.textContent = `OK ג“ ׳×׳׳•׳ ׳” ${i + 1} ׳”׳•׳¢׳׳×׳” (${photo.sizeMB} MB)! ׳¢׳•׳‘׳¨ ׳׳‘׳׳”...`;
           saveCheckpointState();
@@ -1057,7 +1049,6 @@
         }
       }
 
-      // ׳‘׳¡׳™׳•׳ ׳”׳¢׳׳׳× ׳”׳×׳׳•׳ ׳•׳× - ׳™׳¦׳™׳¨׳”/׳¢׳“׳›׳•׳ ׳©׳ ׳’׳™׳׳™׳•׳ Google Sheets ׳‘׳׳•׳×׳” ׳×׳™׳§׳™׳™׳” ׳¢׳ ׳›׳ ׳”׳ ׳×׳•׳ ׳™׳ ׳׳“׳£ ׳”׳‘׳™׳×
       if (uploadedCountThisSession > 0) {
         statusEl.textContent = 'נ“ ׳׳×׳¢׳“ ׳׳× ׳”׳ ׳×׳•׳ ׳™׳ ׳‘׳’׳™׳׳™׳•׳ Google Sheets ׳‘׳×׳™׳§׳™׳™׳”...';
         try {
@@ -1114,7 +1105,6 @@
       if (searchData.files && searchData.files.length > 0) {
         spreadsheetId = searchData.files[0].id;
       } else {
-        // ׳™׳¦׳™׳¨׳× ׳”׳’׳™׳׳™׳•׳ ׳‘׳×׳•׳ ׳”׳×׳™׳§׳™׳™׳” ׳”׳׳‘׳•׳§׳©׳×
         const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
           method: 'POST',
           headers: {
@@ -1130,7 +1120,6 @@
         const createdFile = await createRes.json();
         spreadsheetId = createdFile.id;
 
-        // ׳©׳•׳¨׳× ׳›׳•׳×׳¨׳•׳× ג€“ ׳›׳ ׳ ׳×׳•׳ ׳‘׳¢׳׳•׳“׳” ׳ ׳₪׳¨׳“׳×
         const headers = [[
           '׳×׳׳¨׳™׳',
           '׳©׳¢׳”',
@@ -1152,7 +1141,6 @@
         });
       }
 
-      // ׳§׳¨׳™׳׳× ׳”׳ ׳×׳•׳ ׳™׳ ׳©׳”׳•׳–׳ ׳• ׳‘׳×׳™׳‘׳•׳× ׳”׳˜׳§׳¡׳˜ ׳‘׳“׳£ ׳”׳‘׳™׳×
       const now = new Date();
       const dateStr = now.toLocaleDateString('he-IL');
       const timeStr = now.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
